@@ -219,20 +219,21 @@ export function MarketingStudio({
     });
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelected(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const frozen = feed.status === "stale" || feed.status === "offline" || feed.status === "unavailable";
   const moving = animate && !frozen;
   const showScene = view === "studio" && webgl !== false;
 
   return (
-    <section className="glass-panel studio-panel" aria-labelledby="studio-title">
+    <section
+      className="glass-panel studio-panel"
+      aria-labelledby="studio-title"
+      onKeyDown={(e) => {
+        // Escape closes the detail only from within the studio itself — not from
+        // other dashboard controls, or from menus portalled out of it (such as
+        // the business switcher), which handle Escape themselves.
+        if (e.key === "Escape" && selected && e.currentTarget.contains(e.target as Node)) setSelected(null);
+      }}
+    >
       <div className="studio-head">
         <div>
           <p className="eyebrow">
